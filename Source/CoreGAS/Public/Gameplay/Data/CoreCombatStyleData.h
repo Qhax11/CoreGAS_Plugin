@@ -34,4 +34,10 @@ public:
 	// Speed-driven locomotion (walk/run). A BlendSpace1D on ground speed is the usual setup.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|CombatStyle|Animation")
 	TObjectPtr<UBlendSpace> LocomotionBlendSpace;
+
+	// Optional 2D strafe locomotion (X = Direction -180..180, Y = Speed), played while the owner has
+	// CoreGAS.State.Strafing (e.g. an enemy orbiting its target). Leave empty if the pack has no strafe
+	// anims: the character then keeps using LocomotionBlendSpace while strafing.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|CombatStyle|Animation")
+	TObjectPtr<UBlendSpace> StrafeBlendSpace;
 };

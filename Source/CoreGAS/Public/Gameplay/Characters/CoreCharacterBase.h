@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "AbilitySystemInterface.h"
+#include "GameplayTagContainer.h"
 #include "Gameplay/Interfaces/CoreAbilitySystemInterface.h"
 #include "Gameplay/Interfaces/ICoreCombatInterface.h"
 #include "MotionWarpingComponent.h"
@@ -29,6 +30,11 @@ protected:
 	// In editor (non-game) worlds, shows the equipment as preview meshes so blueprint viewports match the game.
 	virtual void OnConstruction(const FTransform& Transform) override;
 
+	// CoreGAS.State.Strafing added/removed. Base: while strafing the character turns toward its controller
+	// rotation (bUseControllerDesiredRotation) instead of its movement direction; the previous movement
+	// rotation settings are restored afterwards. Enemies additionally focus their AI controller on the target.
+	virtual void OnStrafingChanged(bool bIsStrafing);
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
 	TObjectPtr<class UCoreASCBase> AbilitySystemComponent;
 
@@ -37,4 +43,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS")
 	TObjectPtr<UMotionWarpingComponent> MotionWarpingComponent;
+
+private:
+	void HandleStrafingTagChanged(const FGameplayTag Tag, int32 NewCount);
+
+	bool bSavedOrientRotationToMovement = true;
+	bool bSavedUseControllerDesiredRotation = false;
 };

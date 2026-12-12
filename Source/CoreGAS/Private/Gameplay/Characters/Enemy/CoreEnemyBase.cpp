@@ -47,3 +47,23 @@ UCoreCombatStyleData* ACoreEnemyBase::GetCombatStyle() const
 {
 	return EnemyDataComponent ? EnemyDataComponent->CombatStyle.Get() : nullptr;
 }
+void ACoreEnemyBase::OnStrafingChanged(bool bIsStrafing)
+{
+	Super::OnStrafingChanged(bIsStrafing);
+
+	ACoreAIController* AI = Cast<ACoreAIController>(GetController());
+	if (!AI)
+	{
+		return;
+	}
+
+	AActor* Target = AI->GetCurrentTarget();
+	if (bIsStrafing && Target)
+	{
+		AI->SetFocus(Target, EAIFocusPriority::Gameplay);
+	}
+	else
+	{
+		AI->ClearFocus(EAIFocusPriority::Gameplay);
+	}
+}

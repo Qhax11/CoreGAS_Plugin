@@ -16,6 +16,9 @@ namespace CoreGAS::Character
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_InCombat)
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_InAir)
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Targeted)
+	// While present: locomotion uses the combat style's 2D strafe blend space and the character faces its
+	// controller rotation (AI: focus on its target) instead of its movement direction.
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Strafing)
 
 	// Entity tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Entity_Hero)

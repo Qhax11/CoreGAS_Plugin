@@ -28,6 +28,10 @@ public:
 	virtual UCoreCombatStyleData* GetCombatStyle() const override;
 
 protected:
+	// Strafing (e.g. orbiting): the AI controller focuses the current target so control rotation, and with
+	// it the pawn (bUseControllerDesiredRotation), keeps facing the target while moving sideways.
+	virtual void OnStrafingChanged(bool bIsStrafing) override;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
 	TObjectPtr<UCoreEnemyDataComponent> EnemyDataComponent;
 
