@@ -7,6 +7,7 @@
 #include "CoreWeaponBase.generated.h"
 
 class UStaticMeshComponent;
+class UStaticMesh;
 class UCoreTraceConfig;
 
 UCLASS()
@@ -24,6 +25,9 @@ public:
 	FVector GetTraceEnd() const;
 
 	UCoreTraceConfig* GetTraceConfig() const;
+
+	// Static mesh shown by WeaponMesh. Valid on the CDO too, so editor previews can read it without spawning the weapon.
+	UStaticMesh* GetWeaponStaticMesh() const;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")

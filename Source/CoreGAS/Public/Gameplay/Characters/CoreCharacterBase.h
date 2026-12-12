@@ -26,6 +26,9 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	// In editor (non-game) worlds, shows the equipment as preview meshes so blueprint viewports match the game.
+	virtual void OnConstruction(const FTransform& Transform) override;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
 	TObjectPtr<class UCoreASCBase> AbilitySystemComponent;
 

@@ -19,6 +19,11 @@ UCoreTraceConfig* ACoreWeaponBase::GetTraceConfig() const
 	return TraceConfig;
 }
 
+UStaticMesh* ACoreWeaponBase::GetWeaponStaticMesh() const
+{
+	return WeaponMesh ? WeaponMesh->GetStaticMesh() : nullptr;
+}
+
 FVector ACoreWeaponBase::GetTraceStart() const
 {
 	if (WeaponMesh && WeaponMesh->DoesSocketExist(TraceStartSocket))

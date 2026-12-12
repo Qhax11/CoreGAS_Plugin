@@ -6,6 +6,7 @@
 #include "Gameplay/Components/CoreASCBase.h"
 #include "Gameplay/Types/CoreGASTypes.h"
 #include "Gameplay/AI/CoreAIController.h"
+#include "Gameplay/Data/CoreCombatStyleData.h"
 
 UCoreASCBase* ACoreEnemyBase::GetCoreAbilitySystemComponent() const
 {
@@ -38,4 +39,9 @@ AActor* ACoreEnemyBase::GetCurrentTarget() const
 {
 	ACoreAIController* AI = Cast<ACoreAIController>(GetController());
 	return AI ? AI->GetCurrentTarget() : nullptr;
+}
+
+UCoreCombatStyleData* ACoreEnemyBase::GetCombatStyle() const
+{
+	return EnemyGASDataComponent ? EnemyGASDataComponent->CombatStyle.Get() : nullptr;
 }

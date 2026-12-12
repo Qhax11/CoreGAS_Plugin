@@ -5,6 +5,9 @@
 #include "Gameplay/Data/CoreEquipmentData.h"
 #include "Gameplay/Data/CoreWeaponSlotData.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Gameplay/Interfaces/ICoreCombatStyleProvider.h"
+#include "Gameplay/Data/CoreCombatStyleData.h"
 
 UCoreEquipmentComponent::UCoreEquipmentComponent()
 {
@@ -16,13 +19,99 @@ void UCoreEquipmentComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (!EquipmentData)
+	EquipAllFromData(ResolveEquipmentData());
+}
+
+UCoreEquipmentData* UCoreEquipmentComponent::ResolveEquipmentData() const
+{
+	if (const ICoreCombatStyleProvider* Provider = Cast<ICoreCombatStyleProvider>(GetOwner()))
+	{
+		if (const UCoreCombatStyleData* Style = Provider->GetCombatStyle())
+		{
+			if (Style->EquipmentData)
+			{
+				return Style->EquipmentData;
+			}
+		}
+	}
+	return EquipmentData;
+}
+
+void UCoreEquipmentComponent::RefreshEditorPreview()
+{
+	ClearEditorPreview();
+
+	AActor* Owner = GetOwner();
+	const UCoreEquipmentData* Data = ResolveEquipmentData();
+	USkeletalMeshComponent* OwnerMesh = Owner ? Owner->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
+	if (!Data || !OwnerMesh)
 	{
 		return;
 	}
 
-	for (const FCoreWeaponSlotData& Entry : EquipmentData->DefaultWeapons)
+	for (const FCoreWeaponSlotData& Entry : Data->DefaultWeapons)
 	{
+		const ACoreWeaponBase* WeaponCDO = Entry.WeaponClass ? Entry.WeaponClass->GetDefaultObject<ACoreWeaponBase>() : nullptr;
+		UStaticMesh* Mesh = WeaponCDO ? WeaponCDO->GetWeaponStaticMesh() : nullptr;
+		if (!Mesh)
+		{
+			continue;
+		}
+
+		const FName Name = MakeUniqueObjectName(Owner, UStaticMeshComponent::StaticClass(), TEXT("EquipmentPreview"));
+		UStaticMeshComponent* Preview = NewObject<UStaticMeshComponent>(Owner, Name, RF_Transient | RF_TextExportTransient | RF_DuplicateTransient);
+		Preview->CreationMethod = EComponentCreationMethod::UserConstructionScript; // engine cleans it up on construction rerun
+		Preview->bIsEditorOnly = true;
+		Preview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Preview->SetStaticMesh(Mesh);
+		Preview->SetupAttachment(OwnerMesh, Entry.AttachSocket);
+		Preview->SetRelativeLocationAndRotation(Entry.AttachLocationOffset, Entry.AttachRotationOffset);
+		Preview->RegisterComponent();
+		PreviewComponents.Add(Preview);
+	}
+}
+
+void UCoreEquipmentComponent::ClearEditorPreview()
+{
+	for (UStaticMeshComponent* Preview : PreviewComponents)
+	{
+		if (IsValid(Preview))
+		{
+			Preview->DestroyComponent();
+		}
+	}
+	PreviewComponents.Empty();
+}
+
+void UCoreEquipmentComponent::ApplyEquipmentData(UCoreEquipmentData* Data)
+{
+	ClearEquipment();
+	EquipmentData = Data;
+	EquipAllFromData(EquipmentData);
+}
+
+void UCoreEquipmentComponent::ClearEquipment()
+{
+	for (const TPair<FGameplayTag, TObjectPtr<ACoreWeaponBase>>& Pair : EquippedWeapons)
+	{
+		if (IsValid(Pair.Value))
+		{
+			Pair.Value->Destroy();
+		}
+	}
+	EquippedWeapons.Empty();
+}
+
+void UCoreEquipmentComponent::EquipAllFromData(const UCoreEquipmentData* Data)
+{
+	if (!Data)
+	{
+		return;
+	}
+
+	for (const FCoreWeaponSlotData& Entry : Data->DefaultWeapons)
+	{
+		// AttachSocket may be a socket or a plain bone name (e.g. "hand_r"); AttachToComponent accepts both.
 		EquipWeaponByClass(Entry.WeaponClass, Entry.AttachSocket, Entry.SlotTag, Entry.AttachLocationOffset, Entry.AttachRotationOffset);
 	}
 }

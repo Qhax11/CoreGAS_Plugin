@@ -9,6 +9,9 @@
 
 void UCoreEnemyDataComponent::Initialize(UCoreASCBase* ASC, UAttributeSet* AttributeSet)
 {
+	// Weapons are NOT set up here: UCoreEquipmentComponent resolves its loadout from the combat style itself
+	// (via ICoreCombatStyleProvider) in BeginPlay, so there is a single owner of "where do the weapons come from".
+
 	if (!GASData || !AIData)
 	{
 		return;

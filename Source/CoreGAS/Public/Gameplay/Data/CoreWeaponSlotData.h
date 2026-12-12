@@ -16,7 +16,7 @@ struct FCoreWeaponSlotData
 	TSubclassOf<ACoreWeaponBase> WeaponClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Equipment")
-	FName AttachSocket = "SOC_hand_r";
+	FName AttachSocket = "hand_r";
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Equipment", Meta = (Categories = "CoreGAS.Equipment.Slot"))
 	FGameplayTag SlotTag;

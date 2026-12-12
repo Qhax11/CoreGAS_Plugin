@@ -8,6 +8,7 @@
 
 class UCoreGASData;
 class UCoreEnemyAIData;
+class UCoreCombatStyleData;
 class UCoreASCBase;
 class UAttributeSet;
 
@@ -22,6 +23,11 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|AI")
 	TObjectPtr<UCoreEnemyAIData> AIData;
+
+	// Animation pack this enemy uses: drives its weapons (via the equipment component) and,
+	// through ICoreCombatStyleProvider, the locomotion anims of the template anim blueprint.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|CombatStyle")
+	TObjectPtr<UCoreCombatStyleData> CombatStyle;
 
 	void Initialize(UCoreASCBase* ASC, UAttributeSet* AttributeSet);
 };

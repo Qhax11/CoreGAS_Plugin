@@ -32,3 +32,14 @@ void ACoreCharacterBase::BeginPlay()
 
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);
 }
+
+void ACoreCharacterBase::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+
+	const UWorld* World = GetWorld();
+	if (EquipmentComponent && World && !World->IsGameWorld())
+	{
+		EquipmentComponent->RefreshEditorPreview();
+	}
+}

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Gameplay/Characters/CoreCharacterBase.h"
+#include "Gameplay/Interfaces/ICoreCombatStyleProvider.h"
 #include "CoreEnemyBase.generated.h"
 
 class UCoreEnemyDataComponent;
@@ -12,7 +13,7 @@ class ACoreAIController;
 struct FCoreEnemyRowData;
 
 UCLASS()
-class COREGAS_API ACoreEnemyBase : public ACoreCharacterBase
+class COREGAS_API ACoreEnemyBase : public ACoreCharacterBase, public ICoreCombatStyleProvider
 {
 	GENERATED_BODY()
 
@@ -22,6 +23,9 @@ public:
 
 	virtual void BeginPlay() override;
 	virtual AActor* GetCurrentTarget() const override;
+
+	// ICoreCombatStyleProvider
+	virtual UCoreCombatStyleData* GetCombatStyle() const override;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
