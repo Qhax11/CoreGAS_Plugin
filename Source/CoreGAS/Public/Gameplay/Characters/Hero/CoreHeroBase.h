@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Gameplay/Characters/CoreCharacterBase.h"
+#include "Gameplay/Interfaces/ICoreCombatStyleProvider.h"
 #include "CoreHeroBase.generated.h"
 
 class UCoreHeroInputComponent;
@@ -12,7 +13,7 @@ class UCoreHeroAttributeSet;
 class UCoreTargetingComponent;
 
 UCLASS()
-class COREGAS_API ACoreHeroBase : public ACoreCharacterBase
+class COREGAS_API ACoreHeroBase : public ACoreCharacterBase, public ICoreCombatStyleProvider
 {
 	GENERATED_BODY()
 
@@ -22,6 +23,9 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual UCoreASCBase* GetCoreAbilitySystemComponent() const override;
 	virtual AActor* GetCurrentTarget() const override;
+
+	// ICoreCombatStyleProvider
+	virtual UCoreCombatStyleData* GetCombatStyle() const override;
 
 protected:
 	virtual void BeginPlay() override;

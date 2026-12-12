@@ -39,8 +39,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "CoreGAS|Equipment")
 	void ClearEquipment();
 
-	// Single source of truth for the loadout: the owner's combat style equipment if it provides one
-	// (ICoreCombatStyleProvider), otherwise this component's own EquipmentData (e.g. heroes without a style).
+	// Single source of truth for the loadout: the owner's combat style equipment (via ICoreCombatStyleProvider).
+	// Returns null when the owner has no style — such characters spawn without weapons.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "CoreGAS|Equipment")
 	UCoreEquipmentData* ResolveEquipmentData() const;
 
@@ -55,10 +55,6 @@ public:
 	ACoreWeaponBase* GetFirstWeapon() const;
 
 protected:
-	// Ignored when the owner provides a combat style (its EquipmentData wins). Used by characters without a style, e.g. heroes.
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Equipment")
-	TObjectPtr<UCoreEquipmentData> EquipmentData;
-
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "CoreGAS|Equipment")
 	TMap<FGameplayTag, TObjectPtr<ACoreWeaponBase>> EquippedWeapons;
 

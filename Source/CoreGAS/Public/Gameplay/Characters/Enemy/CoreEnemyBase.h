@@ -29,7 +29,7 @@ public:
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
-	TObjectPtr<UCoreEnemyDataComponent> EnemyGASDataComponent;
+	TObjectPtr<UCoreEnemyDataComponent> EnemyDataComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Attributes")
 	TObjectPtr<UCoreEnemyAttributeSet> EnemyAttributeSet;

@@ -9,6 +9,7 @@
 #include "Gameplay/Data/CoreHeroGASData.h"
 #include "Gameplay/Types/CoreGASTypes.h"
 #include "Gameplay/Subsystems/CoreSpawnSubsystem.h"
+#include "Gameplay/Data/CoreCombatStyleData.h"
 
 UCoreASCBase* ACoreHeroBase::GetCoreAbilitySystemComponent() const
 {
@@ -18,6 +19,11 @@ UCoreASCBase* ACoreHeroBase::GetCoreAbilitySystemComponent() const
 AActor* ACoreHeroBase::GetCurrentTarget() const
 {
 	return TargetingComponent ? TargetingComponent->GetCurrentTarget() : nullptr;
+}
+
+UCoreCombatStyleData* ACoreHeroBase::GetCombatStyle() const
+{
+	return HeroDataComponent ? HeroDataComponent->CombatStyle.Get() : nullptr;
 }
 
 ACoreHeroBase::ACoreHeroBase()

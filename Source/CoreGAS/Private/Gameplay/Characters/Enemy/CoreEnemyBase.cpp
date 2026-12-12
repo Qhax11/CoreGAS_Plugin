@@ -20,7 +20,9 @@ ACoreEnemyBase::ACoreEnemyBase()
 	GetMesh()->SetCollisionResponseToAllChannels(ECR_Ignore);
 	GetMesh()->SetCollisionResponseToChannel(ECC_Damage, ECR_Block);
 
-	EnemyGASDataComponent = CreateDefaultSubobject<UCoreEnemyDataComponent>(TEXT("EnemyGASDataComponent"));
+	// Subobject name intentionally kept as the old "EnemyGASDataComponent": blueprint overrides (GASData, AIData,
+	// CombatStyle) are serialized against it, so renaming it would silently reset every enemy BP.
+	EnemyDataComponent = CreateDefaultSubobject<UCoreEnemyDataComponent>(TEXT("EnemyGASDataComponent"));
 	EnemyAttributeSet     = CreateDefaultSubobject<UCoreEnemyAttributeSet>(TEXT("EnemyAttributeSet"));
 
 	AIControllerClass = ACoreAIController::StaticClass();
@@ -32,7 +34,7 @@ void ACoreEnemyBase::BeginPlay()
 {
 	Super::BeginPlay();
 
-	EnemyGASDataComponent->Initialize(AbilitySystemComponent, EnemyAttributeSet);
+	EnemyDataComponent->Initialize(AbilitySystemComponent, EnemyAttributeSet);
 }
 
 AActor* ACoreEnemyBase::GetCurrentTarget() const
@@ -43,5 +45,5 @@ AActor* ACoreEnemyBase::GetCurrentTarget() const
 
 UCoreCombatStyleData* ACoreEnemyBase::GetCombatStyle() const
 {
-	return EnemyGASDataComponent ? EnemyGASDataComponent->CombatStyle.Get() : nullptr;
+	return EnemyDataComponent ? EnemyDataComponent->CombatStyle.Get() : nullptr;
 }

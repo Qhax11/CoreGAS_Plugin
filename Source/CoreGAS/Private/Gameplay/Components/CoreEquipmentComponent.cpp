@@ -28,13 +28,10 @@ UCoreEquipmentData* UCoreEquipmentComponent::ResolveEquipmentData() const
 	{
 		if (const UCoreCombatStyleData* Style = Provider->GetCombatStyle())
 		{
-			if (Style->EquipmentData)
-			{
-				return Style->EquipmentData;
-			}
+			return Style->EquipmentData;
 		}
 	}
-	return EquipmentData;
+	return nullptr;
 }
 
 void UCoreEquipmentComponent::RefreshEditorPreview()
@@ -86,8 +83,7 @@ void UCoreEquipmentComponent::ClearEditorPreview()
 void UCoreEquipmentComponent::ApplyEquipmentData(UCoreEquipmentData* Data)
 {
 	ClearEquipment();
-	EquipmentData = Data;
-	EquipAllFromData(EquipmentData);
+	EquipAllFromData(Data);
 }
 
 void UCoreEquipmentComponent::ClearEquipment()
