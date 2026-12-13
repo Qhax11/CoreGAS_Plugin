@@ -21,6 +21,9 @@ namespace CoreGAS::Character
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Strafing)
 	// Owned while a hit reaction plays (UCoreGA_HitReaction ActivationOwnedTags); blocks attacks (UCoreGA_AttackBase)
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_HitReact)
+	// Owned while dashing (UCoreGA_Dash ActivationOwnedTags); blocks attacks (UCoreGA_AttackBase), so an attack
+	// input or an AI re-attack can't replace the dash montage and cut its i-frames
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Dodge)
 
 	// Entity tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Entity_Hero)

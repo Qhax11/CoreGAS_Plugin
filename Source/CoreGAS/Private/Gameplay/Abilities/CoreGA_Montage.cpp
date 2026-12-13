@@ -24,15 +24,7 @@ void UCoreGA_Montage::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	}
 
 	MontageSelectionTags.Reset();
-	if (TriggerEventData)
-	{
-		if (TriggerEventData->EventTag.IsValid())
-		{
-			MontageSelectionTags.AddTag(TriggerEventData->EventTag);
-		}
-		MontageSelectionTags.AppendTags(TriggerEventData->InstigatorTags);
-		MontageSelectionTags.AppendTags(TriggerEventData->TargetTags);
-	}
+	GatherMontageSelectionTags(TriggerEventData, MontageSelectionTags);
 
 	UAnimMontage* Montage = GetMontageToPlay();
 	if (!Montage)
@@ -45,6 +37,20 @@ void UCoreGA_Montage::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	}
 
 	PlayMontage(Montage, Montage == AbilityMontage ? StartSection : NAME_None);
+}
+
+void UCoreGA_Montage::GatherMontageSelectionTags(const FGameplayEventData* TriggerEventData, FGameplayTagContainer& OutTags) const
+{
+	if (!TriggerEventData)
+	{
+		return;
+	}
+	if (TriggerEventData->EventTag.IsValid())
+	{
+		OutTags.AddTag(TriggerEventData->EventTag);
+	}
+	OutTags.AppendTags(TriggerEventData->InstigatorTags);
+	OutTags.AppendTags(TriggerEventData->TargetTags);
 }
 
 UAnimMontage* UCoreGA_Montage::GetMontageToPlay_Implementation() const

@@ -26,6 +26,7 @@ UCoreGA_AttackBase::UCoreGA_AttackBase()
 
 	// No attacking while a hit reaction plays (the AI retries after its redecide delay)
 	ActivationBlockedTags.AddTag(CoreGAS::Character::TAG_State_HitReact);
+	ActivationBlockedTags.AddTag(CoreGAS::Character::TAG_State_Dodge);
 	ActivationBlockedTags.AddTag(CoreGAS::Character::TAG_Status_Dead);
 }
 
@@ -193,6 +194,13 @@ void UCoreGA_AttackBase::ApplyHitToTarget(UAbilitySystemComponent* SourceASC, UA
 	// Enemies don't hit other enemies
 	if (SourceASC->HasMatchingGameplayTag(CoreGAS::Character::TAG_Entity_Enemy)
 		&& TargetASC->HasMatchingGameplayTag(CoreGAS::Character::TAG_Entity_Enemy))
+	{
+		return;
+	}
+
+	// I-frames (dash window, ...): no damage and no impact/block cue either. The exec calc also skips invincible
+	// targets, but the cue below would still play.
+	if (TargetASC->HasMatchingGameplayTag(CoreGAS::Character::TAG_Status_Invincible))
 	{
 		return;
 	}

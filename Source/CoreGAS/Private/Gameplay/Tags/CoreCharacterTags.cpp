@@ -15,6 +15,7 @@ namespace CoreGAS::Character
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_Targeted,  "CoreGAS.State.Targeted")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_Strafing,  "CoreGAS.State.Strafing")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_HitReact,  "CoreGAS.State.HitReact")
+	UE_DEFINE_GAMEPLAY_TAG(TAG_State_Dodge,     "CoreGAS.State.Dodge")
 
 	// Entity tags
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Entity_Hero,  "CoreGAS.Entity.Hero")

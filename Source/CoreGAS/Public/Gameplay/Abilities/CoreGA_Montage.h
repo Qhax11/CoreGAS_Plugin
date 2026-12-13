@@ -38,8 +38,9 @@ public:
 
 	/**
 	 * Tags the montage chooser selects on (bind chooser columns to this; chooser parameter class = UCoreGA_Montage or
-	 * a subclass). Filled on activation from the trigger event: EventTag + InstigatorTags + TargetTags
-	 * (hit reaction: attack tag, reaction strength, hit direction).
+	 * a subclass). Filled on activation by GatherMontageSelectionTags: the trigger event's EventTag + InstigatorTags +
+	 * TargetTags (hit reaction: attack tag, reaction strength, hit direction), plus whatever a subclass adds (dash:
+	 * direction).
 	 */
 	UPROPERTY(BlueprintReadOnly, Category = "CoreGAS|Montage")
 	FGameplayTagContainer MontageSelectionTags;
@@ -92,6 +93,10 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, BlueprintPure = false, Category = "CoreGAS|Montage")
 	UAnimMontage* GetMontageToPlay() const;
 	virtual UAnimMontage* GetMontageToPlay_Implementation() const;
+
+	// Fills MontageSelectionTags before GetMontageToPlay. Default: trigger event EventTag + InstigatorTags +
+	// TargetTags. Override to add tags the ability works out itself; call Super to keep the event's tags.
+	virtual void GatherMontageSelectionTags(const FGameplayEventData* TriggerEventData, FGameplayTagContainer& OutTags) const;
 
 	bool HasMontageTask() const { return MontageTask != nullptr; }
 

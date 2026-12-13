@@ -201,12 +201,20 @@ void UCoreASCBase::GrantMoveset(UCoreCombatStyleData* Style, UDataTable* Profile
 		MovesetHandles.Add(Entry.SlotTag, GiveAbility(Spec));
 	}
 
+	// Style abilities (hit reaction, dash...): input comes from the ability's own AbilityInputTag, as in ApplyGASData.
 	for (const TSubclassOf<UCoreGA_Base>& AbilityClass : Style->DefaultAbilities)
 	{
-		if (AbilityClass)
+		if (!AbilityClass)
 		{
-			StyleAbilityHandles.Add(GiveAbility(FGameplayAbilitySpec(AbilityClass, 1, INDEX_NONE, Style)));
+			continue;
 		}
+		FGameplayAbilitySpec Spec(AbilityClass, 1, INDEX_NONE, Style);
+		const UCoreGA_Base* CDO = AbilityClass->GetDefaultObject<UCoreGA_Base>();
+		if (CDO && CDO->AbilityInputTag.IsValid())
+		{
+			Spec.GetDynamicSpecSourceTags().AddTag(CDO->AbilityInputTag);
+		}
+		StyleAbilityHandles.Add(GiveAbility(Spec));
 	}
 }
 

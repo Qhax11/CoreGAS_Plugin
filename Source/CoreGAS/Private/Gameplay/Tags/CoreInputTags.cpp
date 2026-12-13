@@ -11,5 +11,6 @@ namespace CoreGAS::Input
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Combat_Skill_4,     "CoreGAS.Input.Combat.Skill.4")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Combat_Skill_5,     "CoreGAS.Input.Combat.Skill.5")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Movement_Jump,      "CoreGAS.Input.Movement.Jump")
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Movement_Roll,      "CoreGAS.Input.Movement.Roll")
+	// Was CoreGAS.Input.Movement.Roll (GameplayTagRedirects in Config/DefaultGameplayTags.ini)
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Movement_Dash,      "CoreGAS.Input.Movement.Dash")
 }
