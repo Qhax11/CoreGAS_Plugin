@@ -13,6 +13,8 @@ namespace CoreGAS::Character
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_InCombat,  "CoreGAS.State.InCombat")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_InAir,     "CoreGAS.State.InAir")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_Targeted,  "CoreGAS.State.Targeted")
+	UE_DEFINE_GAMEPLAY_TAG(TAG_State_TargetLocked, "CoreGAS.State.TargetLocked")
+	UE_DEFINE_GAMEPLAY_TAG(TAG_State_Sprinting, "CoreGAS.State.Sprinting")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_Strafing,  "CoreGAS.State.Strafing")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_HitReact,  "CoreGAS.State.HitReact")
 	UE_DEFINE_GAMEPLAY_TAG(TAG_State_Dodge,     "CoreGAS.State.Dodge")

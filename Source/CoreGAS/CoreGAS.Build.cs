@@ -36,7 +36,8 @@ public class CoreGAS : ModuleRules
                 "AIModule",
                 "NavigationSystem",
                 "StructUtils",
-                "Chooser"
+                "Chooser",
+                "DeveloperSettings"
             }
 			);
 
@@ -46,6 +47,7 @@ public class CoreGAS : ModuleRules
 			{
 				"Slate",
 				"SlateCore",
+				"Niagara",
 			}
 			);
 		

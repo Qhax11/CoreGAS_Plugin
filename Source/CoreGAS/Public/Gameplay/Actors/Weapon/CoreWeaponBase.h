@@ -29,6 +29,8 @@ public:
 	// Static mesh shown by WeaponMesh. Valid on the CDO too, so editor previews can read it without spawning the weapon.
 	UStaticMesh* GetWeaponStaticMesh() const;
 
+	UStaticMeshComponent* GetWeaponMeshComponent() const { return WeaponMesh; }
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
 	TObjectPtr<UStaticMeshComponent> WeaponMesh;

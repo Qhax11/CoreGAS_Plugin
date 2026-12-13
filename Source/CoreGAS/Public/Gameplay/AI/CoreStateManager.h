@@ -24,9 +24,6 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "CoreGAS|AI", meta = (Categories = "CoreGAS.AI.State"))
 	FGameplayTag StartState;
 
-	UPROPERTY(EditDefaultsOnly, Category = "CoreGAS|AI|Debug")
-	bool bEnableDebug = false;
-
 	UPROPERTY()
 	FCoreStateContext StateContext;
 

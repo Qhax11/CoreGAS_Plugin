@@ -10,7 +10,7 @@
 class UCoreHeroInputComponent;
 class UCoreHeroDataComponent;
 class UCoreHeroAttributeSet;
-class UCoreTargetingComponent;
+class UCoreTargetLockComponent;
 
 UCLASS()
 class COREGAS_API ACoreHeroBase : public ACoreCharacterBase, public ICoreCombatStyleProvider
@@ -37,7 +37,7 @@ protected:
 	TObjectPtr<UCoreHeroDataComponent> HeroDataComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
-	TObjectPtr<UCoreTargetingComponent> TargetingComponent;
+	TObjectPtr<UCoreTargetLockComponent> TargetLockComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Attributes")
 	TObjectPtr<UCoreHeroAttributeSet> HeroAttributeSet;

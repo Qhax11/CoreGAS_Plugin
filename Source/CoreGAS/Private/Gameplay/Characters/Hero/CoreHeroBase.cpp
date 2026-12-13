@@ -3,7 +3,8 @@
 #include "Gameplay/Characters/Hero/CoreHeroBase.h"
 #include "Gameplay/Characters/Hero/Components/CoreHeroInputComponent.h"
 #include "Gameplay/Characters/Hero/Components/CoreHeroDataComponent.h"
-#include "Gameplay/Components/CoreTargetingComponent.h"
+#include "Gameplay/Components/CoreTargetLockComponent.h"
+#include "EnhancedInputComponent.h"
 #include "Gameplay/Attributes/Hero/CoreHeroAttributeSet.h"
 #include "Gameplay/Components/CoreASCBase.h"
 #include "Gameplay/Data/CoreHeroGASData.h"
@@ -18,7 +19,7 @@ UCoreASCBase* ACoreHeroBase::GetCoreAbilitySystemComponent() const
 
 AActor* ACoreHeroBase::GetCurrentTarget() const
 {
-	return TargetingComponent ? TargetingComponent->GetCurrentTarget() : nullptr;
+	return TargetLockComponent ? TargetLockComponent->GetCurrentTarget() : nullptr;
 }
 
 UCoreCombatStyleData* ACoreHeroBase::GetCombatStyle() const
@@ -36,7 +37,7 @@ ACoreHeroBase::ACoreHeroBase()
 	HeroInputComponent    = CreateDefaultSubobject<UCoreHeroInputComponent>(TEXT("HeroInputComponent"));
 	HeroDataComponent = CreateDefaultSubobject<UCoreHeroDataComponent>(TEXT("HeroDataComponent"));
 	HeroAttributeSet      = CreateDefaultSubobject<UCoreHeroAttributeSet>(TEXT("HeroAttributeSet"));
-	TargetingComponent    = CreateDefaultSubobject<UCoreTargetingComponent>(TEXT("TargetingComponent"));
+	TargetLockComponent   = CreateDefaultSubobject<UCoreTargetLockComponent>(TEXT("TargetLockComponent"));
 }
 
 void ACoreHeroBase::BeginPlay()
@@ -60,6 +61,7 @@ void ACoreHeroBase::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 	HeroInputComponent->InitializeInputComponent(AbilitySystemComponent, PlayerInputComponent, Cast<APlayerController>(GetController()));
+	TargetLockComponent->BindInput(Cast<UEnhancedInputComponent>(PlayerInputComponent));
 
 	if (!HeroDataComponent->GASData)
 	{

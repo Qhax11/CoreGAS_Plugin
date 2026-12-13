@@ -6,6 +6,7 @@
 #include "CollisionQueryParams.h"
 #include "Components/MeshComponent.h"
 #include "DrawDebugHelpers.h"
+#include "Gameplay/Debug/CoreDebugDeveloperSettings.h"
 #include "KismetTraceUtils.h"
 #include "Engine/World.h"
 
@@ -87,7 +88,7 @@ FCollisionShape UCoreTraceConfig::BuildCollisionShape() const
 
 void UCoreTraceConfig::DrawDebugTrace(UWorld* World, FVector Start, FVector End, FRotator Direction) const
 {
-	if (!bDrawDebug)
+	if (!UCoreDebugDeveloperSettings::Get()->bDrawTraces)
 	{
 		return;
 	}

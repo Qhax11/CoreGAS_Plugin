@@ -21,9 +21,6 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	UPROPERTY(EditDefaultsOnly, Category = "CoreGAS|AI|Debug")
-	bool bEnableDebug = false;
-
 private:
 	void DrawState(const FVector& BaseLocation) const;
 	void DrawAttack(const FVector& BaseLocation) const;

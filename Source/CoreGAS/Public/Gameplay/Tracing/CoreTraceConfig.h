@@ -76,9 +76,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Trace")
 	bool bSingleTarget = true;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Trace|Debug")
-	bool bDrawDebug = false;
-
+	// Drawing is switched on in Project Settings > CoreGAS > Debug (Draw Traces); color/duration stay per config
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Trace|Debug")
 	FColor DebugColor = FColor::Red;
 

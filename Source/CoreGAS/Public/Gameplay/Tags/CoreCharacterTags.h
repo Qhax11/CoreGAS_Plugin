@@ -15,7 +15,12 @@ namespace CoreGAS::Character
 	// State tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_InCombat)
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_InAir)
+	// On the actor UCoreTargetLockComponent currently targets (locked target, else soft target)
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Targeted)
+	// On the hero while a target lock is active (UCoreTargetLockComponent)
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_TargetLocked)
+	// Owned while sprinting (sprint ability ActivationOwnedTags); a target lock drops strafing during it
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Sprinting)
 	// While present: locomotion uses the combat style's 2D strafe blend space and the character faces its
 	// controller rotation (AI: focus on its target) instead of its movement direction.
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Strafing)

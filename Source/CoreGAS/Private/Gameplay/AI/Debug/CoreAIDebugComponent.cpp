@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Gameplay/AI/Debug/CoreAIDebugComponent.h"
+#include "Gameplay/Debug/CoreDebugDeveloperSettings.h"
 #include "Gameplay/AI/CoreStateManager.h"
 #include "Gameplay/AI/BehaviorDecision/CoreAIBehaviorDecision.h"
 #include "Gameplay/AI/BehaviorDecision/Data/CoreAttackData.h"
@@ -26,7 +27,7 @@ void UCoreAIDebugComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	if (!bEnableDebug || !CachedOwner || !StateManager || !BehaviorDecision)
+	if (!UCoreDebugDeveloperSettings::Get()->bShowAIDebug || !CachedOwner || !StateManager || !BehaviorDecision)
 		return;
 
 	const FVector BaseLocation = CachedOwner->GetActorLocation() + FVector(0.f, 0.f, 200.f);
