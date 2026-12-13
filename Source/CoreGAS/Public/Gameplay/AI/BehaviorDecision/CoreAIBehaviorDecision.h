@@ -24,6 +24,14 @@ public:
 	const FCoreAttackDataBase* GetSelectedAttack() const;
 	FGameplayTag DecideNextState();
 
+	// Moveset entry of an attack option (owner's combat style), or null
+	const FCoreMovesetEntry* FindMovesetEntry(const FCoreAttackDataBase* Attack) const;
+
+	// Where the attack connects (moveset entry AttackRange); DefaultAttackRange when the entry is missing
+	float GetAttackRange(const FCoreAttackDataBase* Attack) const;
+
+	static constexpr float DefaultAttackRange = 150.f;
+
 	UPROPERTY()
 	TObjectPtr<UCoreEnemyAIData> AIData;
 
@@ -36,6 +44,9 @@ private:
 
 	UPROPERTY()
 	AActor* CachedTargetActor = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UCoreASCBase> CachedOwnerASC;
 
 	const FCoreAttackDataBase* SelectedAttack = nullptr;
 };

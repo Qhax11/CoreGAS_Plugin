@@ -4,8 +4,7 @@
 #include "Gameplay/AI/CoreStateManager.h"
 #include "Gameplay/AI/BehaviorDecision/CoreAIBehaviorDecision.h"
 #include "Gameplay/AI/BehaviorDecision/Data/CoreAttackData.h"
-#include "Gameplay/Abilities/Combat/CoreGameplayAbility_AttackBase.h"
-#include "Gameplay/Abilities/Enemy/Movement/CoreGameplayAbility_AIMovementBase.h"
+#include "Gameplay/Abilities/Enemy/Movement/CoreGA_AIMovementBase.h"
 #include "Gameplay/Debug/CoreGameplayLog.h"
 #include "Gameplay/Components/CoreASCBase.h"
 #include "Gameplay/Tags/CoreAITags.h"
@@ -33,10 +32,16 @@ void UCoreState_Movement::OnEnter(UCoreStateManager* StateManager)
     UCoreASCBase* ASC = Context.OwnerASC;
 
     // --- Config ---
-    const FCoreAttackDataBase* BestAttack = Context.BehaviorDecision->GetBestAttack();
+    // Move toward the attack DecideNextState already rolled (the one the Attack state will use); roll only if none
+    const FCoreAttackDataBase* BestAttack = Context.BehaviorDecision->GetSelectedAttack();
     if (!BestAttack)
     {
-        CORE_AI_LOG(LogCoreAIMovement, Warning, "OnEnter ABORTED - BestAttack is NULL");
+        BestAttack = Context.BehaviorDecision->GetBestAttack();
+    }
+    if (!BestAttack)
+    {
+        CORE_AI_LOG(LogCoreAIMovement, Log, "No selectable attack - retrying in %.2fs", RetryDelay);
+        ScheduleRedecide(RetryDelay);
         return;
     }
 
@@ -44,6 +49,7 @@ void UCoreState_Movement::OnEnter(UCoreStateManager* StateManager)
     if (!MovementConfig || !MovementConfig->MovementAbilityClass)
     {
         CORE_AI_LOG(LogCoreAIMovement, Warning, "OnEnter ABORTED - No MovementAbilityClass on BestAttack");
+        ScheduleRedecide(RetryDelay);
         return;
     }
 
@@ -51,6 +57,7 @@ void UCoreState_Movement::OnEnter(UCoreStateManager* StateManager)
     if (!Spec)
     {
         CORE_AI_LOG(LogCoreAIMovement, Warning, "OnEnter ABORTED - AbilitySpec not found");
+        ScheduleRedecide(RetryDelay);
         return;
     }
     ActiveAbilityHandle = Spec->Handle;
@@ -67,6 +74,7 @@ void UCoreState_Movement::OnEnter(UCoreStateManager* StateManager)
         CORE_AI_LOG(LogCoreAIMovement, Warning, "ActivateAbility FAILED - ability did not activate");
         ASC->StopListeningForAbilityEnded(EndListenerHandle);
         EndListenerHandle = FDelegateHandle();
+        ScheduleRedecide(RetryDelay);
         return;
     }
 
@@ -78,13 +86,9 @@ FGameplayEventData UCoreState_Movement::BuildMovementEventData(const FCoreAttack
     FGameplayEventData EventData;
     EventData.Target = Context.TargetActor;
 
-    const FCoreSimpleAttackData* SimpleAttack = static_cast<const FCoreSimpleAttackData*>(BestAttack);
-    if (SimpleAttack && SimpleAttack->AttackAbilityClass)
-    {
-        UCoreGameplayAbility_AttackBase* CDO = SimpleAttack->AttackAbilityClass->GetDefaultObject<UCoreGameplayAbility_AttackBase>();
-        EventData.EventMagnitude = CDO ? CDO->MaxRange : 150.f;
-        CORE_AI_LOG(LogCoreAIMovement, Log, "AcceptanceRadius set to: %.1f", EventData.EventMagnitude);
-    }
+    // Stop where the attack connects (moveset entry AttackRange)
+    EventData.EventMagnitude = Context.BehaviorDecision->GetAttackRange(BestAttack);
+    CORE_AI_LOG(LogCoreAIMovement, Log, "AcceptanceRadius set to: %.1f", EventData.EventMagnitude);
 
     FCoreMovementConfigBase* ConfigPtr = const_cast<FCoreMovementConfigBase*>(BestAttack->MovementConfig.GetPtr<FCoreMovementConfigBase>());
     if (ConfigPtr)
@@ -97,7 +101,7 @@ FGameplayEventData UCoreState_Movement::BuildMovementEventData(const FCoreAttack
 
 void UCoreState_Movement::OnMovementAbilityEnded(const FAbilityEndedData& EndData)
 {
-    UCoreGameplayAbility_AIMovementBase* MovementAbility = Cast<UCoreGameplayAbility_AIMovementBase>(EndData.AbilityThatEnded);
+    UCoreGA_AIMovementBase* MovementAbility = Cast<UCoreGA_AIMovementBase>(EndData.AbilityThatEnded);
     ECoreMovementEndReason Reason = MovementAbility ? MovementAbility->EndReason : ECoreMovementEndReason::Cancelled;
     CORE_AI_LOG(LogCoreAIMovement, Log, "Ability ended - Reason:%d bWasCancelled:%s", (int32)Reason, EndData.bWasCancelled ? TEXT("true") : TEXT("false"));
 
@@ -108,10 +112,10 @@ void UCoreState_Movement::OnMovementAbilityEnded(const FAbilityEndedData& EndDat
             RequestTransition(TransitionTag);
         break;
     case ECoreMovementEndReason::SetupFailed:
-        CORE_AI_LOG(LogCoreAIMovement, Warning, "Movement SetupFailed - no transition");
-        break;
+    case ECoreMovementEndReason::QueryFailed:
     case ECoreMovementEndReason::MoveFailed:
-        CORE_AI_LOG(LogCoreAIMovement, Warning, "Movement MoveFailed - no transition");
+        CORE_AI_LOG(LogCoreAIMovement, Warning, "Movement failed (Reason:%d) - retrying in %.2fs", (int32)Reason, RetryDelay);
+        ScheduleRedecide(RetryDelay);
         break;
     default:
         RequestTransition(Context.BehaviorDecision->DecideNextState());

@@ -6,6 +6,7 @@
 #include "Gameplay/AI/CoreAIController.h"
 #include "Gameplay/Libraries/CoreGASLibrary.h"
 #include "Gameplay/Components/CoreASCBase.h"
+#include "Gameplay/Data/CoreGASData.h"
 
 void UCoreEnemyDataComponent::Initialize(UCoreASCBase* ASC, UAttributeSet* AttributeSet)
 {
@@ -29,6 +30,8 @@ void UCoreEnemyDataComponent::Initialize(UCoreASCBase* ASC, UAttributeSet* Attri
 
 	if (ASC)
 	{
+		// Attacks come from the combat style's moveset (specs keep the style as SourceObject).
+		ASC->GrantMoveset(CombatStyle, GASData->AttackProfileOverride);
 		ASC->NotifyGASDataInitialized();
 	}
 }

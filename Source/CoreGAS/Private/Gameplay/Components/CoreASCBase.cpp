@@ -2,6 +2,10 @@
 
 #include "Gameplay/Components/CoreASCBase.h"
 #include "Gameplay/Types/CoreGASTypes.h"
+#include "Gameplay/Data/CoreCombatStyleData.h"
+#include "Gameplay/Data/CoreAttackProfile.h"
+#include "Gameplay/Abilities/Combat/CoreGA_AttackBase.h"
+#include "Gameplay/Abilities/CoreGA_Base.h"
 
 void UCoreASCBase::AbilityInputTagPressed(FGameplayTag InputTag)
 {
@@ -13,7 +17,6 @@ void UCoreASCBase::AbilityInputTagPressed(FGameplayTag InputTag)
 	FScopedAbilityListLock ActiveScopeLock(*this);
 	for (FGameplayAbilitySpec& Spec : ActivatableAbilities.Items)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UCoreASCBase: debug: tag name: %s"), *InputTag.ToString());
 		if (Spec.Ability && Spec.GetDynamicSpecSourceTags().HasTagExact(InputTag))
 		{
 			Spec.InputPressed = true;
@@ -38,8 +41,6 @@ void UCoreASCBase::AbilityInputTagReleased(FGameplayTag InputTag)
 	{
 		if (Spec.Ability && Spec.GetDynamicSpecSourceTags().HasTagExact(InputTag))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Released hit: tag=%s, IsActive=%d"),
-				*InputTag.ToString(), Spec.IsActive());
 			Spec.InputPressed = false;
 			if (Spec.IsActive())
 			{
@@ -171,4 +172,88 @@ void UCoreASCBase::OnAnyAbilityEnded(const FAbilityEndedData& Data)
 	{
 		Cb(Data);
 	}
+}
+
+void UCoreASCBase::GrantMoveset(UCoreCombatStyleData* Style, UDataTable* ProfileOverride)
+{
+	ClearMoveset();
+
+	MovesetStyle = Style;
+	AttackProfileOverride = ProfileOverride;
+	if (!Style)
+	{
+		return;
+	}
+
+	for (const FCoreMovesetEntry& Entry : Style->Moveset.Entries)
+	{
+		if (!Entry.AbilityClass || !Entry.SlotTag.IsValid() || MovesetHandles.Contains(Entry.SlotTag))
+		{
+			continue;
+		}
+
+		FGameplayAbilitySpec Spec(Entry.AbilityClass, 1, INDEX_NONE, Style);
+		Spec.GetDynamicSpecSourceTags().AddTag(Entry.SlotTag);
+		if (Entry.InputTag.IsValid())
+		{
+			Spec.GetDynamicSpecSourceTags().AddTag(Entry.InputTag);
+		}
+		MovesetHandles.Add(Entry.SlotTag, GiveAbility(Spec));
+	}
+
+	for (const TSubclassOf<UCoreGA_Base>& AbilityClass : Style->DefaultAbilities)
+	{
+		if (AbilityClass)
+		{
+			StyleAbilityHandles.Add(GiveAbility(FGameplayAbilitySpec(AbilityClass, 1, INDEX_NONE, Style)));
+		}
+	}
+}
+
+void UCoreASCBase::ClearMoveset()
+{
+	for (const TPair<FGameplayTag, FGameplayAbilitySpecHandle>& Pair : MovesetHandles)
+	{
+		ClearAbility(Pair.Value);
+	}
+	MovesetHandles.Reset();
+	for (const FGameplayAbilitySpecHandle& Handle : StyleAbilityHandles)
+	{
+		ClearAbility(Handle);
+	}
+	StyleAbilityHandles.Reset();
+	MovesetStyle = nullptr;
+	AttackProfileOverride = nullptr;
+}
+
+const FCoreAttackProfileRow* UCoreASCBase::FindAttackProfile(const FGameplayTag& AttackTag) const
+{
+	return CoreAttackProfile::Find(AttackProfileOverride, MovesetStyle ? MovesetStyle->Moveset.AttackProfileTable.Get() : nullptr, AttackTag);
+}
+
+const FCoreMovesetEntry* UCoreASCBase::FindMovesetEntry(const FGameplayTag& SlotTag) const
+{
+	return MovesetStyle ? MovesetStyle->Moveset.FindEntry(SlotTag) : nullptr;
+}
+
+FGameplayAbilitySpecHandle UCoreASCBase::FindMovesetSpecHandle(const FGameplayTag& SlotTag) const
+{
+	const FGameplayAbilitySpecHandle* Handle = MovesetHandles.Find(SlotTag);
+	return Handle ? *Handle : FGameplayAbilitySpecHandle();
+}
+
+bool UCoreASCBase::TryActivateMovesetSlot(FGameplayTag SlotTag)
+{
+	FGameplayAbilitySpec* Spec = FindAbilitySpecFromHandle(FindMovesetSpecHandle(SlotTag));
+	if (!Spec)
+	{
+		return false;
+	}
+
+	if (Spec->IsActive())
+	{
+		AbilitySpecInputPressed(*Spec);
+		return true;
+	}
+	return TryActivateAbility(Spec->Handle);
 }

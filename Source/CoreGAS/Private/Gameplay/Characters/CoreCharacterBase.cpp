@@ -3,6 +3,7 @@
 #include "Gameplay/Characters/CoreCharacterBase.h"
 #include "Gameplay/Components/CoreASCBase.h"
 #include "Gameplay/Components/CoreEquipmentComponent.h"
+#include "Gameplay/Components/CoreComboComponent.h"
 #include "MotionWarpingComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Gameplay/Tags/CoreCharacterTags.h"
@@ -16,6 +17,7 @@ ACoreCharacterBase::ACoreCharacterBase()
 
 	EquipmentComponent = CreateDefaultSubobject<UCoreEquipmentComponent>(TEXT("EquipmentComponent"));
 	MotionWarpingComponent = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarpingComponent"));
+	ComboComponent = CreateDefaultSubobject<UCoreComboComponent>(TEXT("ComboComponent"));
 }
 
 UAbilitySystemComponent* ACoreCharacterBase::GetAbilitySystemComponent() const

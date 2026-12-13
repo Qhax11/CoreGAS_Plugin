@@ -35,7 +35,12 @@ void UCoreAnimNotifyState_MeleeTrace::NotifyBegin(USkeletalMeshComponent* MeshCo
 		return;
 	}
 
-	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(Owner, TraceBeginTag, FGameplayEventData());
+	FGameplayEventData EventData;
+	if (AttackTagOverride.IsValid())
+	{
+		EventData.InstigatorTags.AddTag(AttackTagOverride);
+	}
+	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(Owner, TraceBeginTag, EventData);
 }
 
 void UCoreAnimNotifyState_MeleeTrace::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,

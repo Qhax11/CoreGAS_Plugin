@@ -19,6 +19,8 @@ namespace CoreGAS::Character
 	// While present: locomotion uses the combat style's 2D strafe blend space and the character faces its
 	// controller rotation (AI: focus on its target) instead of its movement direction.
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_Strafing)
+	// Owned while a hit reaction plays (UCoreGA_HitReaction ActivationOwnedTags); blocks attacks (UCoreGA_AttackBase)
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_State_HitReact)
 
 	// Entity tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Entity_Hero)

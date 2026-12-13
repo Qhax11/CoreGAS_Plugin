@@ -5,7 +5,7 @@
 #include "AttributeSet.h"
 #include "AbilitySystemComponent.h"
 #include "Gameplay/Data/CoreGASData.h"
-#include "Gameplay/Abilities/CoreGameplayAbilityBase.h"
+#include "Gameplay/Abilities/CoreGA_Base.h"
 #include "GameplayEffect.h"
 #include "Engine/DataTable.h"
 
@@ -27,18 +27,17 @@ void UCoreGASLibrary::ApplyGASData(UCoreASCBase* ASC, UAttributeSet* AttributeSe
 		AttributeSet->InitFromMetaDataTable(InitTable);
 	}
 
-	auto GrantAbilities = [&](const TArray<TSubclassOf<UCoreGameplayAbilityBase>>& Abilities)
+	auto GrantAbilities = [&](const TArray<TSubclassOf<UCoreGA_Base>>& Abilities)
 	{
 		for (const auto& AbilityClass : Abilities)
 		{
 			if (AbilityClass)
 			{
 				FGameplayAbilitySpec Spec(AbilityClass, 1);
-				if (const UCoreGameplayAbilityBase* CDO = AbilityClass->GetDefaultObject<UCoreGameplayAbilityBase>())
+				if (const UCoreGA_Base* CDO = AbilityClass->GetDefaultObject<UCoreGA_Base>())
 				{
 					if (CDO->AbilityInputTag.IsValid())
 					{
-						UE_LOG(LogTemp, Warning, TEXT("UCoreGASLibrary: debug: tag name: %s"), *CDO->AbilityInputTag.ToString());
 						Spec.DynamicAbilityTags.AddTag(CDO->AbilityInputTag);
 					}
 				}

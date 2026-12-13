@@ -6,14 +6,14 @@
 #include "GameplayTagContainer.h"
 #include "Abilities/GameplayAbility.h"
 #include "Abilities/GameplayAbilityTargetTypes.h"
-#include "Gameplay/Abilities/Enemy/Movement/CoreGameplayAbility_AIMovementBase.h"
-#include "Gameplay/Abilities/Enemy/Movement/CoreGameplayAbility_AIMovement_Chase.h"
-#include "Gameplay/Abilities/Enemy/Movement/CoreGameplayAbility_AIMovement_EQS.h"
+#include "Gameplay/Abilities/Enemy/Movement/CoreGA_AIMovementBase.h"
+#include "Gameplay/Abilities/Enemy/Movement/CoreGA_AIMovement_Chase.h"
+#include "Gameplay/Abilities/Enemy/Movement/CoreGA_AIMovement_EQS.h"
 #include "EnvironmentQuery/EnvQueryTypes.h"
 #include "StructUtils/InstancedStruct.h"
 #include "CoreAttackData.generated.h"
 
-class UCoreGameplayAbility_AIMovementBase;
+class UCoreGA_AIMovementBase;
 class UEnvQuery;
 
 USTRUCT(BlueprintType, meta = (Hidden))
@@ -22,7 +22,7 @@ struct COREGAS_API FCoreMovementConfigBase : public FGameplayAbilityTargetData
 	GENERATED_BODY()
 
 	UPROPERTY()
-	TSubclassOf<UCoreGameplayAbility_AIMovementBase> MovementAbilityClass;
+	TSubclassOf<UCoreGA_AIMovementBase> MovementAbilityClass;
 
 	virtual UScriptStruct* GetScriptStruct() const override { return StaticStruct(); }
 };
@@ -34,7 +34,7 @@ struct COREGAS_API FCoreMovementConfig_Chase : public FCoreMovementConfigBase
 
 	FCoreMovementConfig_Chase()
 	{
-		MovementAbilityClass = UCoreGameplayAbility_AIMovement_Chase::StaticClass();
+		MovementAbilityClass = UCoreGA_AIMovement_Chase::StaticClass();
 	}
 
 	UPROPERTY(EditDefaultsOnly, meta = (ToolTip = "Maximum time in seconds allowed for chasing the target. If exceeded, the movement ability is cancelled and the decision mechanism is triggered again. 0 means unlimited."))
@@ -53,7 +53,7 @@ struct COREGAS_API FCoreMovementConfig_EQS : public FCoreMovementConfigBase
 
 	FCoreMovementConfig_EQS()
 	{
-		MovementAbilityClass = UCoreGameplayAbility_AIMovement_EQS::StaticClass();
+		MovementAbilityClass = UCoreGA_AIMovement_EQS::StaticClass();
 	}
 
 	UPROPERTY(EditDefaultsOnly, meta = (ToolTip = "EQS query used to find a repositioning location during combat movement."))
@@ -88,8 +88,9 @@ struct COREGAS_API FCoreAttackDataBase
 	UPROPERTY(EditDefaultsOnly, meta = (ToolTip = "Identifier name for this attack entry."))
 	FName AttackName;
 
-	UPROPERTY(EditDefaultsOnly, meta = (ToolTip = "Gameplay ability class to activate when this attack is selected."))
-	TSubclassOf<UGameplayAbility> AttackAbilityClass;
+	// Moveset slot of the owner's combat style. The entry supplies the ability, montages, range and cooldown.
+	UPROPERTY(EditDefaultsOnly, meta = (Categories = "CoreGAS.Ability.Slot", ToolTip = "Moveset slot of the owner's combat style to use. Ability, montages, attack range and cooldown come from that entry."))
+	FGameplayTag SlotTag;
 
 	UPROPERTY(EditDefaultsOnly, meta = (ExcludeBaseStruct, ToolTip = "Movement behavior to execute before or during this attack."))
 	TInstancedStruct<FCoreMovementConfigBase> MovementConfig;

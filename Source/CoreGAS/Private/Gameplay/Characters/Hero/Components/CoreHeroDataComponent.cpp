@@ -11,6 +11,8 @@ void UCoreHeroDataComponent::Initialize(UCoreASCBase* ASC, UAttributeSet* Attrib
 
 	if (ASC)
 	{
+		// Attacks come from the combat style's moveset (specs keep the style as SourceObject).
+		ASC->GrantMoveset(CombatStyle, GASData ? GASData->AttackProfileOverride.Get() : nullptr);
 		ASC->NotifyGASDataInitialized();
 	}
 }

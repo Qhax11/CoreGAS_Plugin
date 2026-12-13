@@ -9,6 +9,7 @@
 #include "Gameplay/Components/CoreASCBase.h"
 #include "Gameplay/Tags/CoreAttributeTags.h"
 #include "Gameplay/Tags/CoreCombatTags.h"
+#include "Gameplay/Tags/CoreCharacterTags.h"
 
 UCoreAttributeSetBase::UCoreAttributeSetBase()
 {
@@ -67,21 +68,23 @@ void UCoreAttributeSetBase::PostGameplayEffectExecute(const FGameplayEffectModCa
 {
 	Super::PostGameplayEffectExecute(Data);
 
-	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
-	{
-		if (AActor* OwnerActor = GetOwningActor())
-		{
-			FGameplayEventData EventData;
-			EventData.Instigator = Data.EffectSpec.GetEffectContext().GetInstigator();
-
-			EventData.EventMagnitude = Data.EvaluatedData.Magnitude;
-			UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(OwnerActor, CoreGAS::Combat::TAG_Event_HitReaction, EventData);
-		}
-	}
-
+	// Hit reactions and deaths from attacks are sent by UCoreCombatLibrary::DispatchHit (end of the damage execution).
+	// Nothing is sent here for ordinary health changes, so heals and DoTs don't trigger reactions.
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
 		SetHealth(FMath::Clamp(GetHealth(), 0.0f, GetMaxHealth()));
+
+		// Fallback death for damage that did not go through DispatchHit (no-execution effects).
+		// The death ability adds Status.Dead on activation, so a death already sent by DispatchHit is not repeated.
+		UAbilitySystemComponent* OwnerASC = GetOwningAbilitySystemComponent();
+		AActor* OwnerActor = GetOwningActor();
+		if (GetHealth() <= 0.f && OwnerASC && OwnerActor && !OwnerASC->HasMatchingGameplayTag(CoreGAS::Character::TAG_Status_Dead))
+		{
+			FGameplayEventData EventData;
+			EventData.Instigator = Data.EffectSpec.GetEffectContext().GetInstigator();
+			EventData.Target = OwnerActor;
+			UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(OwnerActor, CoreGAS::Combat::TAG_Event_Death, EventData);
+		}
 
 		if (UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent())
 		{

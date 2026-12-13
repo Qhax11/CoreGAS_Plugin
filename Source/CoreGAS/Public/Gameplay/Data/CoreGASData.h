@@ -6,7 +6,7 @@
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
 #include "GameplayEffect.h"
-#include "Gameplay/Abilities/CoreGameplayAbilityBase.h"
+#include "Gameplay/Abilities/CoreGA_Base.h"
 #include "CoreGASData.generated.h"
 
 class UDataTable;
@@ -31,22 +31,22 @@ class COREGAS_API UCoreGASData : public UPrimaryDataAsset
 
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Abilities|Combat|Attack")
-	TArray<TSubclassOf<UCoreGameplayAbilityBase>> AttackAbilities;
+	TArray<TSubclassOf<UCoreGA_Base>> AttackAbilities;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Abilities|Combat|Combo")
-	TArray<TSubclassOf<UCoreGameplayAbilityBase>> ComboAbilities;
+	TArray<TSubclassOf<UCoreGA_Base>> ComboAbilities;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Abilities|Combat|Reactions")
-	TArray<TSubclassOf<UCoreGameplayAbilityBase>> ReactionAbilities;
+	TArray<TSubclassOf<UCoreGA_Base>> ReactionAbilities;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Abilities|Movement")
-	TArray<TSubclassOf<UCoreGameplayAbilityBase>> MovementAbilities;
+	TArray<TSubclassOf<UCoreGA_Base>> MovementAbilities;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Abilities|Passive")
-	TArray<TSubclassOf<UCoreGameplayAbilityBase>> PassiveAbilities;
+	TArray<TSubclassOf<UCoreGA_Base>> PassiveAbilities;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Abilities|Utility")
-	TArray<TSubclassOf<UCoreGameplayAbilityBase>> UtilityAbilities;
+	TArray<TSubclassOf<UCoreGA_Base>> UtilityAbilities;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Effects")
 	TArray<TSubclassOf<UGameplayEffect>> StartupEffects;
@@ -56,4 +56,9 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Tags")
 	FGameplayTagContainer PermanentTags;
+
+	// Optional per-character balance (row type FCoreAttackProfileRow). Rows found here win over the combat style
+	// moveset's AttackProfileTable for the same attack tag; missing rows fall back to the style table.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CoreGAS|Combat", meta = (RequiredAssetDataTags = "RowStructure=/Script/CoreGAS.CoreAttackProfileRow"))
+	TObjectPtr<UDataTable> AttackProfileOverride;
 };

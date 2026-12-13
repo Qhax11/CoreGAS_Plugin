@@ -1,7 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Gameplay/AI/BehaviorDecision/Services/CoreAttackDecisionService.h"
-#include "Gameplay/Abilities/Combat/CoreGameplayAbility_AttackBase.h"
+#include "Gameplay/Abilities/Combat/CoreGA_AttackBase.h"
+#include "Gameplay/Data/CoreCombatStyleData.h"
 #include "Gameplay/Utilities/Combat/CoreCombatDistance.h"
 #include "Gameplay/Debug/CoreGameplayLog.h"
 
@@ -71,8 +72,15 @@ bool UCoreAttackDecisionService::IsAttackSelectable(const FCoreAttackDataBase* D
 		return false;
 	}
 
-	if (!Data->AttackAbilityClass || !CachedOwnerASC)
+	if (!Data->SlotTag.IsValid() || !CachedOwnerASC)
 	{
+		return false;
+	}
+
+	const FCoreMovesetEntry* Entry = CachedOwnerASC->FindMovesetEntry(Data->SlotTag);
+	if (!Entry || !Entry->AbilityClass)
+	{
+		UE_LOG(LogCoreAIDecision, Warning, TEXT("[AttackDecision] %s: slot %s is not in the owner's moveset"), *Data->AttackName.ToString(), *Data->SlotTag.ToString());
 		return false;
 	}
 
@@ -81,7 +89,13 @@ bool UCoreAttackDecisionService::IsAttackSelectable(const FCoreAttackDataBase* D
 		return false;
 	}
 
-	const UGameplayAbility* CDO = Data->AttackAbilityClass->GetDefaultObject<UGameplayAbility>();
+	// Moveset cooldowns: the ASC owns the slot tag while the slot cools down
+	if (CachedOwnerASC->HasMatchingGameplayTag(Data->SlotTag))
+	{
+		return false;
+	}
+
+	const UGameplayAbility* CDO = Entry->AbilityClass->GetDefaultObject<UGameplayAbility>();
 	const FGameplayTagContainer* CooldownTags = CDO ? CDO->GetCooldownTags() : nullptr;
 	if (CooldownTags && !CooldownTags->IsEmpty() && CachedOwnerASC->HasAnyMatchingGameplayTags(*CooldownTags))
 	{

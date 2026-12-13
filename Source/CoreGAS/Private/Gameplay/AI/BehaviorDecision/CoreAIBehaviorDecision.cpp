@@ -1,7 +1,7 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Gameplay/AI/BehaviorDecision/CoreAIBehaviorDecision.h"
-#include "Gameplay/Abilities/Combat/CoreGameplayAbility_AttackBase.h"
+#include "Gameplay/Data/CoreCombatStyleData.h"
 #include "Gameplay/Utilities/Combat/CoreCombatDistance.h"
 #include "Gameplay/Debug/CoreGameplayLog.h"
 #include "Gameplay/Tags/CoreAITags.h"
@@ -15,6 +15,7 @@ void UCoreAIBehaviorDecision::Initialize(AActor* OwnerActor, UCoreASCBase* Owner
 {
 	CachedOwnerActor = OwnerActor;
 	CachedTargetActor = TargetActor;
+	CachedOwnerASC = OwnerASC;
 
 	AttackDecisionService = NewObject<UCoreAttackDecisionService>(this);
 
@@ -69,18 +70,8 @@ FGameplayTag UCoreAIBehaviorDecision::DecideNextState()
 		}
 		else
 		{
-			float MaxRange = 150.f;
-			const FCoreSimpleAttackData* SimpleAttack = static_cast<const FCoreSimpleAttackData*>(BestAttack);
-			if (SimpleAttack && SimpleAttack->AttackAbilityClass)
-			{
-				if (UCoreGameplayAbility_AttackBase* CDO = SimpleAttack->AttackAbilityClass->GetDefaultObject<UCoreGameplayAbility_AttackBase>())
-				{
-					MaxRange = CDO->MaxRange;
-				}
-			}
-
 			const float Distance = CoreCombat::GetDistance(CachedOwnerActor, CachedTargetActor);
-			DecidedTag = (Distance > MaxRange)
+			DecidedTag = (Distance > GetAttackRange(BestAttack))
 				? CoreGAS::AI::TAG_State_Combat_Movement
 				: CoreGAS::AI::TAG_State_Combat_Attack;
 		}
@@ -88,4 +79,15 @@ FGameplayTag UCoreAIBehaviorDecision::DecideNextState()
 
 	UE_LOG(LogCoreAIDecision, Log, TEXT("[BehaviorDecision] DecideNextState: %s"), *DecidedTag.ToString());
 	return DecidedTag;
+}
+
+const FCoreMovesetEntry* UCoreAIBehaviorDecision::FindMovesetEntry(const FCoreAttackDataBase* Attack) const
+{
+	return (Attack && CachedOwnerASC) ? CachedOwnerASC->FindMovesetEntry(Attack->SlotTag) : nullptr;
+}
+
+float UCoreAIBehaviorDecision::GetAttackRange(const FCoreAttackDataBase* Attack) const
+{
+	const FCoreMovesetEntry* Entry = FindMovesetEntry(Attack);
+	return Entry ? Entry->AttackRange : DefaultAttackRange;
 }

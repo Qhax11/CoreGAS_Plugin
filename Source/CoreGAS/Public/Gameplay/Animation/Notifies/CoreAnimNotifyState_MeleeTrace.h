@@ -27,4 +27,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "CoreGAS", Meta = (Categories = "CoreGAS.Event.Melee"))
 	FGameplayTag TraceEndTag;
+
+	// Optional: hits of this window use this attack profile instead of the montage's UCoreAttackMetaData tag
+	// (e.g. the finisher hit of a multi-hit montage). Sent in the TraceBegin event's InstigatorTags.
+	UPROPERTY(EditAnywhere, Category = "CoreGAS", Meta = (Categories = "CoreGAS.Attack"))
+	FGameplayTag AttackTagOverride;
 };

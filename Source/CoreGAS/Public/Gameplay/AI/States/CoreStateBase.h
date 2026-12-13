@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "Gameplay/Components/CoreASCBase.h"
+#include "Engine/TimerHandle.h"
 #include "CoreStateBase.generated.h"
 
 class UCoreStateManager;
@@ -52,4 +53,13 @@ protected:
 	TObjectPtr<UCoreStateManager> CachedStateManager;
 
 	void RequestTransition(FGameplayTag TargetTag);
+
+	// Re-runs BehaviorDecision->DecideNextState() after Delay seconds while this state is still active.
+	// The state manager doesn't tick, so a state that can't proceed (no attack, failed move/activation) uses this to avoid a dead end.
+	void ScheduleRedecide(float Delay);
+
+private:
+	FTimerHandle RedecideTimer;
+
+	void HandleRedecide();
 };

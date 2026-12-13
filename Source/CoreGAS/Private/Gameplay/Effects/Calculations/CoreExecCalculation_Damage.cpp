@@ -6,6 +6,7 @@
 #include "Gameplay/Tags/CoreCombatTags.h"
 #include "GameplayEffect.h"
 #include "GameplayEffectAggregator.h"
+#include "Gameplay/Libraries/CoreCombatLibrary.h"
 
 void UCoreExecCalculation_Damage::ExecuteWithParams(FCoreExecCalculationParameters Params,
 	FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
@@ -36,6 +37,48 @@ void UCoreExecCalculation_Damage::ExecuteWithParams(FCoreExecCalculationParamete
 	// 7. Apply as negative modifier to Health
 	OutExecutionOutput.AddOutputModifier(
 		FGameplayModifierEvaluatedData(UCoreAttributeSetBase::GetHealthAttribute(), EGameplayModOp::Additive, -DamageDealt));
+
+	// 8. Announce the hit (delegates + HitReaction/Death event). Skipped when the target was already at 0.
+	if (CurrentHealth > 0.f)
+	{
+		UCoreCombatLibrary::DispatchHit(MakeHitData(Params, DamageDealt, CurrentHealth - DamageDealt));
+	}
+}
+
+FCoreHitData UCoreExecCalculation_Damage::MakeHitData(FCoreExecCalculationParameters& Params, float DamageDealt, float NewHealth) const
+{
+	const FGameplayEffectSpec& Spec = Params.GetSpec();
+
+	FCoreHitData HitData;
+	HitData.SourceActor = Params.SourceActor;
+	HitData.TargetActor = Params.TargetActor;
+	HitData.SourceASC = Params.SourceASC;
+	HitData.TargetASC = Params.TargetASC;
+	if (const FHitResult* Hit = Params.GetHitResult())
+	{
+		HitData.HitResult = *Hit;
+	}
+	HitData.DamageDealt = DamageDealt;
+	HitData.NewHealth = NewHealth;
+	HitData.bLethal = NewHealth <= 0.f;
+
+	// Attack and reaction tags travel as asset tags of the spec (added by UCoreGA_AttackBase).
+	FGameplayTagContainer AssetTags;
+	Spec.GetAllAssetTags(AssetTags);
+	for (const FGameplayTag& Tag : AssetTags)
+	{
+		if (Tag.MatchesTag(CoreGAS::Combat::TAG_Attack) && Tag != CoreGAS::Combat::TAG_Attack)
+		{
+			HitData.AttackTag = Tag;
+		}
+		else if (Tag.MatchesTag(CoreGAS::Combat::TAG_HitReaction) && Tag != CoreGAS::Combat::TAG_HitReaction)
+		{
+			HitData.Reaction.ReactionTag = Tag;
+		}
+	}
+	HitData.Reaction.KnockbackDistance = GetSetByCallerMagnitude(Spec, CoreGAS::Combat::TAG_SetByCaller_Knockback);
+
+	return HitData;
 }
 
 float UCoreExecCalculation_Damage::GetRawDamage(FCoreExecCalculationParameters& Params) const

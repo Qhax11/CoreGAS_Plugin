@@ -27,8 +27,22 @@ public:
 protected:
 	virtual void OnAbilityEnded();
 
+	// Spec to activate on enter. Default: the spec granted for AbilityClass.
+	virtual FGameplayAbilitySpecHandle FindAbilityToActivate(UCoreASCBase& ASC) const;
+
+	// Called right after a successful activation (the state is still active).
+	virtual void OnAbilityActivated() {}
+
+	// No spec found or TryActivateAbility failed. Default: nothing (the state waits).
+	virtual void OnActivationFailed() {}
+
 private:
 
 	FGameplayAbilitySpecHandle ActiveAbilityHandle;
 	FDelegateHandle            EndListenerHandle;
+
+	// Inside TryActivateAbility: an ability that ends right there counts as a failed activation (no transition
+	// from inside OnEnter, which recursed Attack -> Attack until the stack overflowed when abilities ended instantly)
+	bool bActivating = false;
+	bool bEndedDuringActivation = false;
 };

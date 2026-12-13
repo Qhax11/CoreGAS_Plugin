@@ -24,6 +24,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "CoreGAS|AI", meta = (Categories = "CoreGAS.AI.State"))
 	FGameplayTag TransitionTag;
 
+	// Seconds before deciding again when no attack is selectable or the move can't start / fails
+	UPROPERTY(EditDefaultsOnly, Category = "CoreGAS|AI", meta = (ClampMin = "0.05"))
+	float RetryDelay = 0.5f;
+
 	virtual void OnEnter(UCoreStateManager* StateManager) override;
 	virtual void OnExit(UCoreStateManager* StateManager) override;
 

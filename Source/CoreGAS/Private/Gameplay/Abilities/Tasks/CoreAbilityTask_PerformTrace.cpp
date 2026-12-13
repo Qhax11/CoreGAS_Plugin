@@ -83,6 +83,8 @@ void UCoreAbilityTask_PerformTrace::PerformTrace()
 	const FVector CurrentStart = TraceConfig->GetStartLocation(TraceOwner, CachedCustomStart);
 	const FVector CurrentEnd = TraceConfig->GetEndLocation(TraceOwner, CachedCustomEnd, CurrentStart);
 
+	const FVector SweepDelta = bHasPreviousLocations ? CurrentEnd - PreviousEndLocation : FVector::ZeroVector;
+
 	TArray<FHitResult> HitResults;
 	if (bHasPreviousLocations)
 	{
@@ -99,6 +101,6 @@ void UCoreAbilityTask_PerformTrace::PerformTrace()
 
 	if (HitResults.Num() > 0 && ShouldBroadcastAbilityTaskDelegates())
 	{
-		OnHit.Broadcast(HitResults);
+		OnHit.Broadcast(HitResults, SweepDelta);
 	}
 }

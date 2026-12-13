@@ -12,6 +12,7 @@
 #include "CoreCharacterBase.generated.h"
 
 class UCoreEquipmentComponent;
+class UCoreComboComponent;
 
 UCLASS()
 class COREGAS_API ACoreCharacterBase : public ACharacter, public IAbilitySystemInterface, public ICoreAbilitySystemInterface, public ICoreCombatInterface
@@ -43,6 +44,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS")
 	TObjectPtr<UMotionWarpingComponent> MotionWarpingComponent;
+
+	// Combo step / input buffer / window state for multi-montage moveset attacks.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CoreGAS|Components")
+	TObjectPtr<UCoreComboComponent> ComboComponent;
 
 private:
 	void HandleStrafingTagChanged(const FGameplayTag Tag, int32 NewCount);

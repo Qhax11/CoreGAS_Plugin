@@ -3,6 +3,8 @@
 #include "Gameplay/AI/CoreStateManager.h"
 #include "Gameplay/AI/States/CoreStateBase.h"
 #include "Gameplay/Debug/CoreGameplayLog.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
 
 UCoreStateManager::UCoreStateManager()
 {
@@ -35,6 +37,13 @@ void UCoreStateManager::Initialize(AActor* OwnerActor, UCoreASCBase* OwnerASC, A
 
 void UCoreStateManager::RequestStateEnter(FGameplayTag StateTag)
 {
+	// Abilities end while the world tears down (PIE stop, level change): no new states then
+	const UWorld* World = GetWorld();
+	if (!World || World->bIsTearingDown || !IsValid(GetOwner()) || GetOwner()->IsActorBeingDestroyed())
+	{
+		return;
+	}
+
 	for (UCoreStateBase* State : StateInstances)
 	{
 		if (!State || State->StateTag != StateTag)

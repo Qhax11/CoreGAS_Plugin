@@ -8,7 +8,8 @@
 #include "Gameplay/Tracing/CoreTraceConfig.h"
 #include "CoreAbilityTask_PerformTrace.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTraceCoreHit, const TArray<FHitResult>&, HitResults);
+// SweepDelta: movement of the trace end (weapon tip) since the previous trace this frame (zero on the first trace)
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnTraceCoreHit, const TArray<FHitResult>&, HitResults, FVector, SweepDelta);
 
 UCLASS()
 class COREGAS_API UCoreAbilityTask_PerformTrace : public UAbilityTask

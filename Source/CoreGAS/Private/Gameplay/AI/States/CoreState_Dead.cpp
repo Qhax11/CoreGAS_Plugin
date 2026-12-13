@@ -6,6 +6,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Gameplay/Tags/CoreAITags.h"
 #include "Gameplay/Tags/CoreCombatTags.h"
+#include "Gameplay/Tags/CoreCharacterTags.h"
 
 UCoreState_Dead::UCoreState_Dead()
 {
@@ -17,6 +18,12 @@ void UCoreState_Dead::OnEnter(UCoreStateManager* StateManager)
 	Super::OnEnter(StateManager);
 
 	if (!Context.OwnerActor || !Context.OwnerASC)
+	{
+		return;
+	}
+
+	// Death already triggered (UCoreCombatLibrary::DispatchHit or the attribute set fallback).
+	if (Context.OwnerASC->HasMatchingGameplayTag(CoreGAS::Character::TAG_Status_Dead))
 	{
 		return;
 	}
