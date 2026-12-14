@@ -9,6 +9,7 @@
 #include "CoreCombatTypes.generated.h"
 
 class UAbilitySystemComponent;
+class UCameraShakeBase;
 struct FGameplayEventData;
 
 /** How the target reacts to a hit. Built by the damage execution from the attack profile, read by the HitReaction ability. */
@@ -88,8 +89,65 @@ struct COREGAS_API FCoreHitData
 	UPROPERTY(BlueprintReadOnly, Category = "CoreGAS")
 	bool bBlocked = false;
 
+	// Hit was parried by the target: no damage, no reaction event; delegates still fire. No parry mechanic sets it
+	// yet; UCoreCombatFeedbackSubsystem already plays the Parry feedback for it.
+	UPROPERTY(BlueprintReadOnly, Category = "CoreGAS")
+	bool bParried = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "CoreGAS")
 	FCoreHitReaction Reaction;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FCoreOnHit, const FCoreHitData&, HitData);
+
+/** Hit stop (hit freeze): briefly slows time when a hit lands. */
+UENUM(BlueprintType)
+enum class ECoreHitStopMode : uint8
+{
+	None,
+	// Only the hit's source and target slow down (their CustomTimeDilation); everything else keeps running
+	Local,
+	// The whole world slows down (global time dilation)
+	Global
+};
+
+/** Player-centred combat moments the combat feedback subsystem reacts to (hit stop, camera shake). */
+UENUM(BlueprintType)
+enum class ECoreCombatFeedbackEvent : uint8
+{
+	// The player hit an enemy (not lethal)
+	HitDealt,
+	// The player's hit killed an enemy
+	Kill,
+	// An enemy hit the player
+	HitReceived,
+	// The player blocked an enemy hit
+	Block,
+	// The player parried an enemy hit
+	Parry
+};
+
+/** Feedback for one ECoreCombatFeedbackEvent (UCoreCombatDeveloperSettings). */
+USTRUCT(BlueprintType)
+struct COREGAS_API FCoreHitFeedback
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hit Stop")
+	ECoreHitStopMode HitStopMode = ECoreHitStopMode::Local;
+
+	// Real-time seconds the slow-down lasts
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hit Stop", meta = (ClampMin = "0", ClampMax = "1", EditCondition = "HitStopMode != ECoreHitStopMode::None"))
+	float HitStopDuration = 0.06f;
+
+	// Time scale during the hit stop (0.01 = nearly frozen, 1 = no effect)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hit Stop", meta = (ClampMin = "0.001", ClampMax = "1", EditCondition = "HitStopMode != ECoreHitStopMode::None"))
+	float HitStopTimeDilation = 0.02f;
+
+	// Played on the player's camera; empty = no shake
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Camera Shake")
+	TSoftClassPtr<UCameraShakeBase> CameraShake;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Camera Shake", meta = (ClampMin = "0"))
+	float CameraShakeScale = 1.f;
+};

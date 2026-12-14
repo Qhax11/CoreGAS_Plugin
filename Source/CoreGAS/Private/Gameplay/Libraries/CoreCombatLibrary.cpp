@@ -40,7 +40,7 @@ void UCoreCombatLibrary::DispatchHit(const FCoreHitData& InHitData)
 		SourceCoreASC->OnHitDealt.Broadcast(HitData);
 	}
 
-	if (HitData.bBlocked)
+	if (HitData.bBlocked || HitData.bParried)
 	{
 		return;
 	}

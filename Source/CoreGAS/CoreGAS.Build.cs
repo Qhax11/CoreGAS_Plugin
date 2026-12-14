@@ -50,6 +50,12 @@ public class CoreGAS : ModuleRules
 				"Niagara",
 			}
 			);
+
+		if (Target.bBuildEditor)
+		{
+			// Project Settings category order (FCoreGASModule::StartupModule)
+			PrivateDependencyModuleNames.Add("Settings");
+		}
 		
 		
 		DynamicallyLoadedModuleNames.AddRange(
