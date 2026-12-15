@@ -19,7 +19,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FCoreOnTargetLockEvent, AActor*, Tar
  * Hero targeting (replaced UCoreTargetingComponent, Dec 2026).
  *
  * Soft target (not locked): every SoftTargetInterval the enemy scoring best on screen centrality (70%) and distance
- * (30%) within SoftTargetRadius. Attacks warp to it (GetCurrentTarget).
+ * (30%) within SoftTargetRadius, inside the viewport and in line of sight. Attacks warp to it (GetCurrentTarget).
  *
  * Lock (ToggleLockAction): the best enemy on screen within LockRadius with line of sight. While locked the hero owns
  * CoreGAS.State.TargetLocked + CoreGAS.State.Strafing (faces the control rotation, 2D strafe locomotion). The control
@@ -120,6 +120,16 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "TargetLock|Switch")
 	float SwitchCooldown = 0.25f;
+
+	// Switch score (lower wins) among the enemies on the flicked side of the current target:
+	// SwitchDistanceWeight * (hero distance / LockRadius) + SwitchScreenWeight * (horizontal screen offset from the
+	// current target / viewport width). The distance term makes a nearby enemy win over a far one that happens to sit
+	// closer on screen
+	UPROPERTY(EditDefaultsOnly, Category = "TargetLock|Switch", meta = (ClampMin = "0"))
+	float SwitchDistanceWeight = 0.6f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "TargetLock|Switch", meta = (ClampMin = "0"))
+	float SwitchScreenWeight = 0.4f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "TargetLock|Camera")
 	float CameraInterpSpeed = 8.f;

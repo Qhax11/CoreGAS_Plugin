@@ -380,7 +380,9 @@ void UCoreTargetLockComponent::RotateControlToTarget(float DeltaTime)
 
 void UCoreTargetLockComponent::UpdateSoftTarget()
 {
-	SoftTarget = IsLocked() ? nullptr : FindBestTarget(SoftTargetRadius, /*bRequireOnScreen*/ false, /*bRequireSight*/ false, nullptr);
+	// Only enemies the player can see: without these checks an enemy beside/behind the camera (or behind a wall)
+	// within the radius became the soft target and attacks warped to it
+	SoftTarget = IsLocked() ? nullptr : FindBestTarget(SoftTargetRadius, /*bRequireOnScreen*/ true, /*bRequireSight*/ true, nullptr);
 	RefreshTargetedTag();
 
 	if (!IsLocked())
@@ -495,8 +497,13 @@ AActor* UCoreTargetLockComponent::FindSwitchTarget(float Direction) const
 	TArray<AActor*> Candidates;
 	GatherCandidates(LockRadius, Candidates);
 
+	int32 SizeX = 0, SizeY = 0;
+	PC->GetViewportSize(SizeX, SizeY);
+	const float ViewportWidth = FMath::Max(SizeX, 1);
+	const FVector HeroLocation = GetOwner()->GetActorLocation();
+
 	AActor* Best = nullptr;
-	float BestDistance = MAX_FLT;
+	float BestScore = MAX_FLT;
 	for (AActor* Candidate : Candidates)
 	{
 		FVector2D Screen;
@@ -504,15 +511,18 @@ AActor* UCoreTargetLockComponent::FindSwitchTarget(float Direction) const
 		{
 			continue;
 		}
-		// Only enemies on the flicked side of the current target, nearest on screen first
-		if ((Screen.X - CurrentScreen.X) * Direction <= 0.f || !HasLineOfSight(Candidate))
+		// Only enemies on the flicked side of the current target
+		const float ScreenOffset = (Screen.X - CurrentScreen.X) * Direction;
+		if (ScreenOffset <= 0.f || !HasLineOfSight(Candidate))
 		{
 			continue;
 		}
-		const float Distance = FVector2D::Distance(Screen, CurrentScreen);
-		if (Distance < BestDistance)
+		// Near the hero and near the current target on screen (horizontally) wins
+		const float DistanceAlpha = FVector::Dist(HeroLocation, Candidate->GetActorLocation()) / FMath::Max(LockRadius, 1.f);
+		const float Score = SwitchDistanceWeight * DistanceAlpha + SwitchScreenWeight * (ScreenOffset / ViewportWidth);
+		if (Score < BestScore)
 		{
-			BestDistance = Distance;
+			BestScore = Score;
 			Best = Candidate;
 		}
 	}
